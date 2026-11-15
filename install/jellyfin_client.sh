@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Jellyfin Desktop (formerly Jellyfin Media Player) - built from source
 # v2.0.0 has no Linux binaries on GitHub releases, so build it against system libmpv/mpvqt
-JELLYFIN_DESKTOP_VERSION="v2.0.0"
+JELLYFIN_DESKTOP_VERSION="v2.1.0-pre1"
 
 sudo apt-get install -y \
     build-essential \
