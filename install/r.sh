@@ -7,6 +7,7 @@ INSTAL_SCRIPT_DIR=$(dirname "$(readlink -f "${BASH_SOURCE[0]:-${0}}")")
 
 # R
 sudo apt-get install -y \
+    libuv1-dev \
     r-base \
     r-base-dev
 
