@@ -9,9 +9,10 @@ services:
     user: "1000:1000"
 
     environment:
-      - JELLYFIN_DATA_DIR_ENCRYPTED=/data
-      - JELLYFIN_CONFIG_DIR_ENCRYPTED=/config
-      - JELLYFIN_CACHE_DIR_ENCRYPTED=/cache
+      - JELLYFIN_DATA_DIR=/data
+      - JELLYFIN_CONFIG_DIR=/config
+      - JELLYFIN_CACHE_DIR=/cache
+      - JELLYFIN_LOG_DIR=/data/log
 
     volumes:
       - type: bind
