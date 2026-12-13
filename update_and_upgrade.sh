@@ -53,14 +53,20 @@ echo ""
 
 # apt update
 echo -e "$YELLOW---apt update---$NORMAL"
-sudo apt-get -y update
+
+source /etc/os-release
+
+if [[ "${ID:-}" == "debian" ]]; then
+    ./configure_debian_testing.sh
+fi
+
 echo -e "$GREEN---Upgradable packages---"
 PAGER=cat apt list --upgradable
 echo -e "$GREEN---------$NORMAL"
 echo -e "\n\n\n"
-sudo apt-get upgrade -y --fix-missing
+sudo apt-get full-upgrade -y --fix-missing
 sudo apt-get autoremove -y
 echo -e "$GREEN---kept back packages---$NORMAL"
-apt-get upgrade --dry-run | grep -i "kept back" -A 1000
+apt-get full-upgrade --dry-run | grep -i "kept back" -A 1000 || true
 echo -e "$YELLOW---end apt update---$NORMAL"
 echo ""
