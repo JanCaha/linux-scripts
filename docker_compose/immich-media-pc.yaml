@@ -1,0 +1,98 @@
+name: immich-media-pc
+
+services:
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+    container_name: immich_server
+    restart: unless-stopped
+
+    user: "1000:1000"
+
+    environment:
+      - TZ=${TZ:-Europe/Prague}
+      - DB_HOSTNAME=database
+      - DB_USERNAME=${IMMICH_DB_USERNAME:-postgres}
+      - DB_PASSWORD=${IMMICH_DB_PASSWORD:?Set IMMICH_DB_PASSWORD}
+      - DB_DATABASE_NAME=${IMMICH_DB_NAME:-immich}
+      - REDIS_HOSTNAME=redis
+
+    volumes:
+      # uploads & storage-template library live here (replace or set IMMICH_UPLOAD_DIR)
+      - /home/media/Disc-Seagate/Fotky-Upload:/data
+      # thumbnails, transcoded videos, DB backups, and profile pics kept separately
+      - /home/media/Backup/Immich/thumbs:/data/thumbs
+      - /home/media/Backup/Immich/encoded-video:/data/encoded-video
+      - /home/media/Backup/Immich/backups:/data/backups
+      - /home/media/Backup/Immich/profile:/data/profile
+      # read-only external library
+      - /home/media/Disc-Seagate/Fotky:/home/media/Disc-Seagate/Fotky:ro
+      - /etc/localtime:/etc/localtime:ro
+
+    devices:
+      - /dev/dri/card1:/dev/dri/card1
+      - /dev/dri/renderD128:/dev/dri/renderD128
+
+    group_add:
+      - "44" # video
+      - "992" # render
+
+    ports:
+      - "2283:2283"
+
+    depends_on:
+      - redis
+      - database
+
+    healthcheck:
+      disable: false
+
+  immich-machine-learning:
+    # For GPU inference, append -openvino (Intel) or -rocm (AMD) to the tag
+    # and add the /dev/dri devices + group_add from immich-server.
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+    container_name: immich_machine_learning
+    restart: unless-stopped
+
+    user: "1000:1000"
+
+    environment:
+      - HOME=/cache
+      - MACHINE_LEARNING_CACHE_FOLDER=/cache
+
+    volumes:
+      - /home/media/Backup/Immich/model-cache:/cache
+
+    healthcheck:
+      disable: false
+
+  redis:
+    image: docker.io/valkey/valkey:9
+    container_name: immich_redis
+    restart: unless-stopped
+
+    user: "1000:1000"
+
+    healthcheck:
+      test: redis-cli ping | grep -q PONG || exit 1
+
+  database:
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    container_name: immich_postgres
+    restart: unless-stopped
+
+    environment:
+      - POSTGRES_USER=${IMMICH_DB_USERNAME:-postgres}
+      - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD:?Set IMMICH_DB_PASSWORD}
+      - POSTGRES_DB=${IMMICH_DB_NAME:-immich}
+      - POSTGRES_INITDB_ARGS=--data-checksums
+
+    volumes:
+      - /home/media/Backup/Immich/postgres:/var/lib/postgresql/data
+
+    shm_size: 128mb
+
+    healthcheck:
+      test: pg_isready --dbname="${IMMICH_DB_NAME:-immich}" --username="${IMMICH_DB_USERNAME:-postgres}" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
