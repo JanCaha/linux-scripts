@@ -1,5 +1,6 @@
 # *.secret.sh filter=git-crypt diff=git-crypt
 tools/wake_on_lan.sh filter=git-crypt diff=git-crypt
+processes/install_jellyfin_tv.sh filter=git-crypt diff=git-crypt
 notes/** filter=git-crypt diff=git-crypt
 
 settings/.zshenv filter=git-crypt diff=git-crypt
