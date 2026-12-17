@@ -16,7 +16,7 @@ services:
       - DB_DATABASE_NAME=${IMMICH_DB_NAME:-immich}
       - REDIS_HOSTNAME=redis
 
-      volumes:
+    volumes:
       # uploads & storage-template library live here (replace or set IMMICH_UPLOAD_DIR)
       - /home/media/Disc-Seagate/Fotky-Upload/library:/data/library
       - /home/media/Disc-Seagate/Fotky-Upload/upload:/data/upload
